@@ -1,0 +1,133 @@
+<app-page
+  heading="Ignored Prefixes"
+  subtitle="Tags whose EPC starts with any of these prefixes are ignored by the gate: no alarm, no beep, no CCTV."
+>
+  <p-button pageActions label="Add prefix" icon="pi pi-plus" (onClick)="openCreate()" />
+
+  <p pageToolbarEnd class="ds-toolbar-count" aria-live="polite">
+    @if (!loading() && !errorMsg()) {
+      {{ total() }} ignored {{ total() === 1 ? 'prefix' : 'prefixes' }}
+    }
+  </p>
+
+  @if (loading()) {
+    <div class="ds-table-skeleton" role="status">
+      <span class="ds-sr-only">Loading ignored prefixes</span>
+      @for (s of skeletons(); track $index) {
+        <div class="skeleton-row">
+          <p-skeleton width="9rem" height="0.75rem" />
+          <p-skeleton width="10rem" height="0.75rem" />
+          <p-skeleton width="8rem" height="0.75rem" />
+        </div>
+      }
+    </div>
+  } @else if (errorMsg()) {
+    <p-message severity="error" styleClass="ds-message">
+      <span>{{ errorMsg() }}</span>
+      <p-button label="Try again" icon="pi pi-refresh" size="small" severity="danger" [text]="true" (onClick)="load()" />
+    </p-message>
+  } @else if (!hasRows()) {
+    <app-empty-state
+      icon="pi pi-ban"
+      heading="No ignored prefixes yet."
+      description="Add one when tags from another store keep setting off the gate."
+    >
+      <p-button label="Add prefix" icon="pi pi-plus" (onClick)="openCreate()" />
+    </app-empty-state>
+  } @else {
+    <div>
+      <div class="ds-table-scroll">
+        <p-table class="ds-table" [value]="items()" dataKey="id" [rowHover]="true" [tableStyle]="{ 'min-width': '36rem' }">
+          <ng-template #header>
+            <tr>
+              <th scope="col">Prefix</th>
+              <th scope="col">Note</th>
+              <th scope="col">Updated</th>
+              <th scope="col" class="text-right"><span class="ds-sr-only">Actions</span></th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-item>
+            <tr>
+              <td>
+                <span class="font-mono font-medium uppercase text-heading break-all">{{ item.prefix }}</span>
+              </td>
+              <td>
+                @if (item.note) {
+                  <span class="text-heading break-words">{{ item.note }}</span>
+                } @else {
+                  <span class="text-muted">No note</span>
+                }
+              </td>
+              <td class="text-muted ds-num whitespace-nowrap">{{ item.updatedAt | date: 'MMM d, y · HH:mm' }}</td>
+              <td class="text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-0.5">
+                  <p-button
+                    icon="pi pi-pencil"
+                    severity="secondary"
+                    [text]="true"
+                    [rounded]="true"
+                    size="small"
+                    [ariaLabel]="'Edit ' + item.prefix"
+                    pTooltip="Edit"
+                    tooltipPosition="top"
+                    (onClick)="openEdit(item)"
+                  />
+                  <p-button
+                    icon="pi pi-trash"
+                    severity="danger"
+                    [text]="true"
+                    [rounded]="true"
+                    size="small"
+                    [ariaLabel]="'Delete ' + item.prefix"
+                    pTooltip="Delete"
+                    tooltipPosition="top"
+                    (onClick)="onDelete(item)"
+                  />
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <app-list-paginator
+        [total]="total()"
+        [page]="page()"
+        [pageSize]="limit()"
+        itemLabel="prefixes"
+        (pageChange)="onPage($event)"
+      />
+    </div>
+  }
+</app-page>
+
+<app-ignored-prefix-form-dialog
+  [open]="dialogOpen()"
+  [item]="editingItem()"
+  [submitting]="submitting()"
+  [serverError]="formError()"
+  (save)="onSave($event)"
+  (cancelled)="closeDialog()"
+/>
+
+<p-dialog
+  [visible]="!!itemToDelete()"
+  (visibleChange)="$event ? null : cancelDelete()"
+  header="Delete prefix"
+  [role]="'alertdialog'"
+  closeAriaLabel="Close"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '440px', maxWidth: 'calc(100vw - 2rem)' }"
+>
+  @if (itemToDelete(); as item) {
+    <p class="m-0 text-sm text-body">
+      Remove <strong class="font-mono font-medium text-heading break-all">{{ item.prefix }}</strong> from the ignored
+      prefixes? The gate will alarm again on unsold tags that start with it.
+    </p>
+  }
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="cancelDelete()" />
+    <p-button label="Delete prefix" severity="danger" (onClick)="confirmDelete()" />
+  </ng-template>
+</p-dialog>

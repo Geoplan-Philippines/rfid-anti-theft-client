@@ -47,5 +47,10 @@ export class Sidebar {
         { label: 'Alarm Events', route: '/events', icon: 'pi-bell' },
       ],
     },
+    {
+      id: 'settings',
+      title: 'Settings',
+      items: [{ label: 'Ignored Prefixes', route: '/settings/ignored-prefixes', icon: 'pi-ban' }],
+    },
   ];
 }

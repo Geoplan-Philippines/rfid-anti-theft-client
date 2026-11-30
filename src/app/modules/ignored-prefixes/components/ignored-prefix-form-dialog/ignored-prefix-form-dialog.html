@@ -1,0 +1,85 @@
+<p-dialog
+  [visible]="open()"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="title()"
+  closeAriaLabel="Close"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!submitting()"
+  [dismissableMask]="!submitting()"
+  [style]="{ width: '440px', maxWidth: 'calc(100vw - 2rem)' }"
+>
+  <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="flex flex-col gap-1.5">
+      <label for="ignored-prefix" class="text-sm font-medium text-heading">Prefix</label>
+      <input
+        pInputText
+        id="ignored-prefix"
+        class="w-full font-mono"
+        formControlName="prefix"
+        autocomplete="off"
+        spellcheck="false"
+        autocapitalize="characters"
+        placeholder="E2801170"
+        aria-required="true"
+        [invalid]="fieldInvalid('prefix')"
+        [attr.aria-invalid]="fieldInvalid('prefix') || null"
+        [attr.aria-describedby]="fieldInvalid('prefix') ? 'ignored-prefix-error' : 'ignored-prefix-hint'"
+      />
+      @if (fieldInvalid('prefix')) {
+        <small id="ignored-prefix-error" class="flex items-center gap-1.5 text-xs text-muted-destructive-foreground" role="alert">
+          <i class="pi pi-exclamation-circle text-xs" aria-hidden="true"></i>{{ prefixError() }}
+        </small>
+      } @else {
+        <small id="ignored-prefix-hint" class="text-xs text-muted">
+          @if (storedAs(); as stored) {
+            Stored as <span class="font-mono font-medium text-heading break-all">{{ stored }}</span>.
+          }
+          Up to {{ prefixMaxLength }} hexadecimal characters (0-9, A-F). A short prefix can match your own tags too.
+        </small>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="ignored-prefix-note" class="text-sm font-medium text-heading">
+        Note <span class="font-normal text-muted">optional</span>
+      </label>
+      <input
+        pInputText
+        id="ignored-prefix-note"
+        class="w-full"
+        formControlName="note"
+        autocomplete="off"
+        placeholder="Uniqlo"
+        [attr.maxlength]="noteMaxLength"
+        [invalid]="fieldInvalid('note')"
+        [attr.aria-invalid]="fieldInvalid('note') || null"
+        [attr.aria-describedby]="fieldInvalid('note') ? 'ignored-prefix-note-error' : 'ignored-prefix-note-hint'"
+      />
+      @if (fieldInvalid('note')) {
+        <small
+          id="ignored-prefix-note-error"
+          class="flex items-center gap-1.5 text-xs text-muted-destructive-foreground"
+          role="alert"
+        >
+          <i class="pi pi-exclamation-circle text-xs" aria-hidden="true"></i>Note must be {{ noteMaxLength }} characters
+          or fewer.
+        </small>
+      } @else {
+        <small id="ignored-prefix-note-hint" class="text-xs text-muted">Whose tags these are, so staff recognize the prefix.</small>
+      }
+    </div>
+
+    @if (serverError()) {
+      <p-message severity="error" icon="pi pi-times-circle" styleClass="ds-message">
+        <span>{{ serverError() }}</span>
+      </p-message>
+    }
+  </form>
+
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [text]="true" [disabled]="submitting()" (onClick)="cancel()" />
+    <p-button [label]="submitLabel()" [loading]="submitting()" (onClick)="submit()" />
+  </ng-template>
+</p-dialog>

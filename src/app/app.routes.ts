@@ -37,5 +37,12 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./modules/alarm-events/alarm-events.routes').then((m) => m.ALARM_EVENTS_ROUTES),
   },
+  {
+    path: 'settings/ignored-prefixes',
+    title: 'Ignored Prefixes · MUJI EAS',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./modules/ignored-prefixes/ignored-prefixes.routes').then((m) => m.IGNORED_PREFIXES_ROUTES),
+  },
   { path: '**', redirectTo: 'registry' },
 ];
